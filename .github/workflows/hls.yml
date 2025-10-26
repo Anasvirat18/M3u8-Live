@@ -1,0 +1,38 @@
+name: HLS Segmenter
+
+on:
+  workflow_dispatch:
+
+jobs:
+  hls-job:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v3
+
+    - name: Install FFmpeg
+      run: |
+        sudo apt update
+        sudo apt install -y ffmpeg
+
+    - name: Create output folder
+      run: mkdir -p live_output
+
+    - name: Run FFmpeg HLS segmentation
+      run: |
+        ffmpeg -i "http://ptu.ridsys.in/riptv/live/stream20/index.m3u8" \
+        -c copy \
+        -hls_time 5 \
+        -hls_list_size 5 \
+        -hls_flags delete_segments+append_list \
+        live_output/output.m3u8
+
+    - name: List generated files
+      run: ls -lah live_output
+
+    - name: Upload HLS artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: hls-output
+        path: live_output/
